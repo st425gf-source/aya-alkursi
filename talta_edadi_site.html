@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ترند آية الكرسي العالمي</title>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #ffffff; color: #333; text-align: center; margin: 0; overflow-x: hidden; }
+        .container { max-width: 500px; margin: 50px auto; padding: 30px; border-radius: 20px; border: 1px solid #f0f0f0; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        h1 { color: #0b1c1e; font-size: 24px; margin-bottom: 20px; }
+        .description { font-size: 17px; line-height: 1.7; color: #555; margin-bottom: 25px; }
+        
+        .btn { width: 90%; padding: 15px; border-radius: 50px; font-weight: bold; font-size: 16px; cursor: pointer; border: none; transition: 0.3s; margin: 10px auto; display: block; text-decoration: none; }
+        .btn-share { background-color: #f8f9fa; color: #333; border: 1px solid #ddd; }
+        .btn-activate { background-color: #d4af37; color: white; }
+        .btn-cancel { background-color: #e74c3c; color: white; display: none; } /* زر الإلغاء مخفي في البداية */
+        .btn-test-page { background-color: #0b1c1e; color: white; }
+        
+        /* صفحة التجربة (الدوامة) */
+        #testOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 1000; flex-direction: column; align-items: center; justify-content: center; }
+        .spinner { width: 100px; height: 100px; border: 10px solid #f3f3f3; border-top: 10px solid #d4af37; border-radius: 50%; animation: spin 2s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .btn-stop { background-color: #e74c3c; color: white; margin-top: 20px; }
+        .btn-back { background-color: #555; color: white; margin-top: 10px; }
+        
+        #status { display: none; color: #856404; background: #fffdf2; padding: 10px; border-radius: 10px; margin-bottom: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="mainPage" class="container">
+        <button class="btn btn-share" onclick="shareSite()">🔗 مشاركة المبادرة مع أصدقائك</button>
+
+        <h1>مبادرة آية الكرسي العالمية</h1>
+        
+        <div class="description">
+            هذه الأداة تهدف لجمع آلاف القلوب على تلاوة واحدة. 
+            عند تفعيل الزر أدناه، سيتم برمجة جهازك ليقوم بفتح وتشغيل آية الكرسي تلقائياً يوم الخميس الساعة 5:00 مساءً بتوقيت القاهرة.
+        </div>
+
+        <div id="status">✨ تم تفعيل الجدولة بنجاح! ننتظرك يوم الخميس.</div>
+
+        <button class="btn btn-test-page" onclick="openTestPage()">🔊 تجربة تشغيل الصوت الآن</button>
+
+        <button id="activateBtn" class="btn btn-activate" onclick="enableSchedule()">تفعيل التشغيل التلقائي النهائي</button>
+        <button id="cancelBtn" class="btn btn-cancel" onclick="disableSchedule()">إلغاء التفعيل الآن</button>
+    </div>
+
+    <div id="testOverlay">
+        <div class="spinner"></div>
+        <h2 style="color: #0b1c1e;">جاري تشغيل التلاوة...</h2>
+        <p style="color: #666;">الصوت سيتكرر تلقائياً حتى تقوم بإيقافه.</p>
+        <button class="btn btn-stop" onclick="stopAudio()">إيقاف الصوت</button>
+        <button class="btn btn-back" onclick="closeTestPage()">⬅️ رجوع</button>
+    </div>
+
+    <audio id="holyAudio" src="ssstik.io_1772583493316.mp3" loop></audio>
+
+    <script>
+        const audio = document.getElementById('holyAudio');
+        const status = document.getElementById('status');
+        const activateBtn = document.getElementById('activateBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        let scheduleTimer;
+
+        // تفعيل الجدولة [cite: 2026-02-07]
+        function enableSchedule() {
+            status.style.display = 'block';
+            activateBtn.style.display = 'none';
+            cancelBtn.style.display = 'block';
+            
+            const target = new Date("2026-03-12T17:00:00+02:00").getTime();
+            scheduleTimer = setInterval(() => {
+                if (new Date().getTime() >= target) {
+                    audio.play();
+                    clearInterval(scheduleTimer);
+                }
+            }, 1000);
+        }
+
+        // إلغاء التفعيل [cite: 2026-02-07]
+        function disableSchedule() {
+            clearInterval(scheduleTimer);
+            status.style.display = 'none';
+            activateBtn.style.display = 'block';
+            cancelBtn.style.display = 'none';
+            stopAudio();
+            alert("تم إلغاء التفعيل بنجاح.");
+        }
+
+        function openTestPage() {
+            document.getElementById('testOverlay').style.display = 'flex';
+            audio.play();
+        }
+
+        function stopAudio() {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+
+        function closeTestPage() {
+            stopAudio();
+            document.getElementById('testOverlay').style.display = 'none';
+        }
+
+        function shareSite() {
+            if (navigator.share) {
+                navigator.share({ title: 'ترند آية الكرسي', url: window.location.href });
+            } else {
+                alert("رابط الموقع: " + window.location.href);
+            }
+        }
+    </script>
+</body>
+</html>
